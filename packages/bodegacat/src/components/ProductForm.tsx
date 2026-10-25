@@ -50,7 +50,7 @@ export default function ProductForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const validateForm = () => {
+  const isFormValid = () => {
     const newErrors: Record<string, string> = {};
 
     if (!formData.name.trim()) {
@@ -79,7 +79,7 @@ export default function ProductForm({
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    if (!isFormValid()) {
       return;
     }
 

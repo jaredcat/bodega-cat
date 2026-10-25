@@ -44,13 +44,12 @@ async function verifyLine(line: CheckoutLine): Promise<VerifiedLine> {
   }
 
   const product = price.product;
-  if (typeof product === "string" || product.deleted) {
-    throw new Error("That option is not for sale");
-  }
-  if (product.metadata.bodegacat_active !== "true") {
-    throw new Error("That option is not for sale");
-  }
-  if (product.metadata.bodegacat_published === "false") {
+  if (
+    typeof product === "string" ||
+    product.deleted ||
+    product.metadata.bodegacat_active !== "true" ||
+    product.metadata.bodegacat_published === "false"
+  ) {
     throw new Error("That option is not for sale");
   }
 

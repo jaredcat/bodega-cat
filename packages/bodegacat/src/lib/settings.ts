@@ -71,7 +71,7 @@ export async function getStoredSettings(
   if (!kv) return getFromDevelopmentStore();
   try {
     const raw = await kv.get(SETTINGS_KEY, "json");
-    return !raw || typeof raw !== "object" ? {} : raw;
+    return raw && typeof raw === "object" ? raw : {};
   } catch {
     // KV unavailable (e.g. placeholder namespace IDs in dev) — use in-memory store
     return getFromDevelopmentStore();

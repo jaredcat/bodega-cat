@@ -6,9 +6,9 @@ import type { APIRoute } from "astro";
 const MAX_BYTES = 5 * 1024 * 1024;
 
 function fieldId(value: FormDataEntryValue | undefined): string | undefined {
-  return typeof value !== "string" || !/^[a-zA-Z0-9_-]+$/.test(value)
-    ? undefined
-    : value;
+  return typeof value === "string" && /^[a-zA-Z0-9_-]+$/.test(value)
+    ? value
+    : undefined;
 }
 
 export const POST: APIRoute = async ({ request }) => {

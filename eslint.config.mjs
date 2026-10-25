@@ -58,12 +58,14 @@ export default defineConfig([
   },
   {
     rules: {
-      "@typescript-eslint/no-explicit-any": "error",
+      "no-await-in-loop": "warn",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { ignoreRestSiblings: true },
       ],
       "sonarjs/no-unused-vars": "off",
+      "unicorn/prefer-combined-guards": "off",
+      "unicorn/prefer-ternary": "off",
 
       // React components (PascalCase), hooks/util modules (camelCase), and
       // kebab-case files coexist in this package.

@@ -54,10 +54,10 @@
     "@heroicons/react": "^2.2.0",
     "@nanostores/react": "^2.0.1",
     "@stripe/react-stripe-js": "^7.0.0",
-    "@stripe/stripe-js": "^10.0.0",
+    "@stripe/stripe-js": "^10.1.0",
     "@tailwindcss/vite": "^4.3.3",
-    "nanostores": "^1.5.4",
-    "stripe": "^23.0.0",
+    "nanostores": "^1.5.5",
+    "stripe": "^23.0.1",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {

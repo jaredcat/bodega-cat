@@ -27,7 +27,7 @@ export function getCloudflareAdminIdentity(
     request.headers.get("cf-access-jwt-assertion") ?? accessCookie(request);
   const email =
     request.headers.get("cf-access-user-email") ?? parseAccessJwtEmail(jwt);
-  return !jwt || !email ? undefined : { email, jwt };
+  return jwt && email ? { email, jwt } : undefined;
 }
 
 function accessCookie(request: Request): string | undefined {

@@ -30,25 +30,26 @@ async function lookupKey(
   return `bc_${hex}`;
 }
 
+async function collectActivePrices(
+  productId: string,
+  startingAfter?: string,
+): Promise<Stripe.Price[]> {
+  const page = await stripe.prices.list({
+    product: productId,
+    active: true,
+    limit: 100,
+    ...(startingAfter && { starting_after: startingAfter }),
+  });
+  const last = page.data.at(-1);
+  if (!last || !page.has_more) return page.data;
+  const rest = await collectActivePrices(productId, last.id);
+  return [...page.data, ...rest];
+}
+
 export async function listActivePrices(
   productId: string,
 ): Promise<Stripe.Price[]> {
-  const prices: Stripe.Price[] = [];
-  let startingAfter: string | undefined;
-  for (;;) {
-    const page = await stripe.prices.list({
-      product: productId,
-      active: true,
-      limit: 100,
-      ...(startingAfter && { starting_after: startingAfter }),
-    });
-    prices.push(...page.data);
-    if (!page.has_more || page.data.length === 0) break;
-    const last = page.data.at(-1);
-    if (!last) break;
-    startingAfter = last.id;
-  }
-  return prices;
+  return collectActivePrices(productId);
 }
 
 function isPriceMatch(
@@ -85,23 +86,23 @@ async function desiredPrices(input: {
     ];
   }
 
-  const desired: DesiredPrice[] = [];
-  for (const combination of combinations) {
-    const canonical = canonicalSelection(combination.selection);
-    if (canonical.length > 500) {
-      throw new Error(
-        "A variation combination is too large to store on its Stripe Price",
-      );
-    }
-    desired.push({
-      selection: combination.selection,
-      canonical,
-      unitAmount: input.basePrice + combination.priceModifier,
-      unsellable: false,
-      lookupKey: await lookupKey(input.productId, canonical),
-    });
-  }
-  return desired;
+  return Promise.all(
+    combinations.map(async (combination) => {
+      const canonical = canonicalSelection(combination.selection);
+      if (canonical.length > 500) {
+        throw new Error(
+          "A variation combination is too large to store on its Stripe Price",
+        );
+      }
+      return {
+        selection: combination.selection,
+        canonical,
+        unitAmount: input.basePrice + combination.priceModifier,
+        unsellable: false,
+        lookupKey: await lookupKey(input.productId, canonical),
+      };
+    }),
+  );
 }
 
 /**
@@ -118,34 +119,33 @@ export async function syncCatalogPrices(input: {
   const desired = await desiredPrices(input);
 
   const existing = await listActivePrices(input.productId);
-  const keepIds: string[] = [];
+  const keepIds = await Promise.all(
+    desired.map(async (item) => {
+      const match = existing.find((price) =>
+        isPriceMatch(price, item, currency),
+      );
+      if (match) return match.id;
 
-  for (const item of desired) {
-    const match = existing.find((price) => isPriceMatch(price, item, currency));
+      const created = await stripe.prices.create({
+        product: input.productId,
+        unit_amount: item.unitAmount,
+        currency,
+        lookup_key: item.lookupKey,
+        transfer_lookup_key: true,
+        metadata: {
+          [OPTIONS_KEY]: item.canonical,
+          ...(item.unsellable && { [UNSELLABLE_KEY]: "true" }),
+        },
+      });
+      return created.id;
+    }),
+  );
 
-    if (match) {
-      keepIds.push(match.id);
-      continue;
-    }
-
-    const created = await stripe.prices.create({
-      product: input.productId,
-      unit_amount: item.unitAmount,
-      currency,
-      lookup_key: item.lookupKey,
-      transfer_lookup_key: true,
-      metadata: {
-        [OPTIONS_KEY]: item.canonical,
-        ...(item.unsellable && { [UNSELLABLE_KEY]: "true" }),
-      },
-    });
-    keepIds.push(created.id);
-  }
-
-  for (const price of existing) {
-    if (keepIds.includes(price.id)) continue;
-    await stripe.prices.update(price.id, { active: false });
-  }
+  await Promise.all(
+    existing
+      .filter((price) => !keepIds.includes(price.id))
+      .map((price) => stripe.prices.update(price.id, { active: false })),
+  );
 
   const kept = await listActivePrices(input.productId);
   let defaultPrice: Stripe.Price | undefined;

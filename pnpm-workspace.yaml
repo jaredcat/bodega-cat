@@ -5,16 +5,16 @@ catalogMode: strict
 catalogPrune: true
 catalog:
   typescript: ^6.0.3
-  "@types/node": ^26.6.4
-  astro: ^7.3.5
-  "@astrojs/react": ^7.0.0
-  "@astrojs/check": ^0.9.10
+  "@types/node": ^26.6.5
+  astro: ^7.4.2
+  "@astrojs/react": ^7.1.1
+  "@astrojs/check": ^0.9.12
   "@astrojs/ts-plugin": ^1.10.12
-  react: ^19.3.0
-  react-dom: ^19.3.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
   husky: ^9.1.7
   lint-staged: ^17.6.0
-  "eslint-config-narwhal": ^2.1.1
+  "eslint-config-narwhal": ^2.1.7
 overrides:
   react: "catalog:"
   react-dom: "catalog:"
@@ -35,7 +35,7 @@ minimumReleaseAgeExclude:
   - "@stripe/stripe-js@10.0.0"
   - "stripe@23.0.0"
   - eslint@10.12.0
-  - eslint-config-narwhal@1.0.2 || 2.1.0 || 2.1.1
+  - eslint-config-narwhal@1.0.2 || 2.1.0 || 2.1.1 || 2.1.7
   - eslint-plugin-unicorn@77.0.0
   - "@typescript-eslint/eslint-plugin@8.71.1"
   - "@typescript-eslint/parser@8.71.1"
